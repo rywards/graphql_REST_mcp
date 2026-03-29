@@ -4,12 +4,6 @@ variable "app_name" {
   default     = "local-mcp-server"
 }
 
-variable "scaffold_runtime_files" {
-  description = "When true, Terraform bootstraps missing runtime files (Dockerfile, requirements, app/main.py, scripts) without overwriting existing files."
-  type        = bool
-  default     = true
-}
-
 variable "image_tag" {
   description = "Docker image tag to build and run locally."
   type        = string
@@ -20,17 +14,6 @@ variable "container_name" {
   description = "Docker container name used for local runs."
   type        = string
   default     = "local-mcp-server"
-}
-
-variable "container_restart_policy" {
-  description = "Docker restart policy for the MCP container. Use always to auto-start across Docker restarts."
-  type        = string
-  default     = "always"
-
-  validation {
-    condition     = contains(["no", "on-failure", "always", "unless-stopped"], var.container_restart_policy)
-    error_message = "container_restart_policy must be one of: no, on-failure, always, unless-stopped."
-  }
 }
 
 variable "host_port" {
