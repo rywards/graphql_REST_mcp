@@ -183,7 +183,10 @@ def _jsonable(value: Any) -> Any:
         return [_jsonable(v) for v in value]
     return str(value)
 
-mcp = FastMCP(APP_NAME)
+# stateless_http=True and json_response=True are intentional for local development.
+# Removes session management overhead and simplifies debugging.
+# If deploying as a shared remote service, revisit these flags.
+mcp = FastMCP(APP_NAME, stateless_http=True, json_response=True)
 mcp_app = mcp.http_app(path="/mcp")
 app = FastAPI(title=APP_NAME, lifespan=mcp_app.lifespan)
 

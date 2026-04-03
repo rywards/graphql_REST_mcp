@@ -87,6 +87,8 @@ Optional environment variables:
 
 6. In VS Code, trust/start the generated MCP server once (Command Palette: `MCP: List Servers`).
 
+   - Use URL `http://localhost:8000/mcp`
+
 7. Destroy when done:
 
    terraform destroy
@@ -102,51 +104,55 @@ Optional environment variables:
 
 After `terraform apply`, run these checks:
 
+> **Tip:** You can run these checks manually using the curl commands below, or use the included smoke check scripts in the repo:
+> - **Windows (PowerShell 7+):** `.\smokechecks.ps1`
+> - **macOS/Linux:** `chmod +x smokechecks.sh && ./smokechecks.sh`
+
 1. Health:
 
    curl http://localhost:8000/health
 
-2. MCP initialize:
+2. MCP tools list:
 
    curl -X POST http://localhost:8000/mcp \
      -H "content-type: application/json" \
-     -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 
-3. MCP tools list:
-
-   curl -X POST http://localhost:8000/mcp \
-     -H "content-type: application/json" \
-     -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
-
-4. MCP tool call (`ping`):
+3. MCP tool call (`ping`):
 
    curl -X POST http://localhost:8000/mcp \
      -H "content-type: application/json" \
-     -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ping","arguments":{"message":"hello"}}}'
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ping","arguments":{"message":"hello"}}}'
 
-5. GraphQL introspection:
+4. GraphQL introspection:
 
-    curl -X POST http://localhost:8000/mcp \
-       -H "content-type: application/json" \
-       -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"graphql_introspect","arguments":{"endpoint":"https://countries.trevorblades.com/graphql","includeSDL":false}}}'
+   curl -X POST http://localhost:8000/mcp \
+     -H "content-type: application/json" \
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"graphql_introspect","arguments":{"endpoint":"https://countries.trevorblades.com/graphql","includeSDL":false}}}'
 
-6. GraphQL query draft:
+5. GraphQL query draft:
 
-    curl -X POST http://localhost:8000/mcp \
-       -H "content-type: application/json" \
-       -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"graphql_build_query","arguments":{"endpoint":"https://countries.trevorblades.com/graphql","operationType":"query","field":"countries","maxDepth":2}}}'
+   curl -X POST http://localhost:8000/mcp \
+     -H "content-type: application/json" \
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"graphql_build_query","arguments":{"endpoint":"https://countries.trevorblades.com/graphql","operationType":"query","field":"countries","maxDepth":2}}}'
 
-7. GraphQL execution:
+6. GraphQL execution:
 
-    curl -X POST http://localhost:8000/mcp \
-       -H "content-type: application/json" \
-       -d '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"graphql_execute","arguments":{"endpoint":"https://countries.trevorblades.com/graphql","query":"query { country(code: \"US\") { code name capital } }"}}}'
+   curl -X POST http://localhost:8000/mcp \
+     -H "content-type: application/json" \
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"graphql_execute","arguments":{"endpoint":"https://countries.trevorblades.com/graphql","query":"query { country(code: \"US\") { code name capital } }"}}}'
 
-   8. REST execution:
+7. REST execution:
 
-      curl -X POST http://localhost:8000/mcp \
-        -H "content-type: application/json" \
-            -d '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"rest_execute","arguments":{"base_url":"https://jsonplaceholder.typicode.com","path":"/posts/1","method":"GET"}}}'
+   curl -X POST http://localhost:8000/mcp \
+     -H "content-type: application/json" \
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"rest_execute","arguments":{"base_url":"https://jsonplaceholder.typicode.com","path":"/posts/1","method":"GET"}}}'
 
 ## Sample Override (`terraform.tfvars`)
 
